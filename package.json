@@ -1,7 +1,7 @@
 {
   "name": "dynamic-island-windows",
   "productName": "Dynamic Island",
-  "version": "1.15.3",
+  "version": "1.16.0",
   "description": "Dynamic Island yang bisa dikustomisasi untuk Windows: jam, baterai, jadwal mengajar, musik, pengingat, timer, pintasan, widget desktop.",
   "main": "main.js",
   "author": "Dwi Septiyana",
@@ -27,6 +27,9 @@
       "main.js",
       "preload.js",
       "bukukelas.js",
+      "kirim.js",
+      "kirim.html",
+      "kirim-ui.js",
       "media.ps1",
       "kontrol.ps1",
       "default-config.json",
@@ -74,7 +77,8 @@
   "dependencies": {
     "@supabase/supabase-js": "^2.119.0",
     "electron-updater": "^6.8.11",
-    "koffi": "^2.16.4"
+    "koffi": "^2.16.4",
+    "qrcode": "^1.5.4"
   },
   "repository": {
     "type": "git",

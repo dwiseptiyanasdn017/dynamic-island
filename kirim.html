@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:">
+  <title>Terima File dari HP</title>
+  <style>
+    :root { --bg:#f6f3ee; --card:#fff; --line:#e4ddd2; --ink:#2b2620; --muted:#7a7064; --acc:#5f7f52; --merah:#b4493c; --kuning:#b7791f; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font: 14px "Segoe UI", system-ui, sans-serif; background: var(--bg); color: var(--ink); padding: 16px 18px 24px; }
+    h1 { font-size: 16px; margin: 0 0 2px; display: flex; align-items: center; gap: 8px; }
+    #st { font-size: 12px; font-weight: 400; color: var(--muted); display: flex; align-items: center; gap: 5px; margin-left: auto; }
+    #st i { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); display: inline-block; }
+    #st[data-s=on] i { background: var(--acc); } #st[data-s=err] i { background: var(--merah); }
+    .muted { color: var(--muted); } .small { font-size: 12px; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px; margin-top: 12px; }
+    #qrbox { text-align: center; }
+    #qr { width: 240px; height: 240px; image-rendering: pixelated; display: block; margin: 4px auto 8px; }
+    #url { font: 12px Consolas, monospace; color: var(--muted); word-break: break-all; }
+    #kosong { color: var(--merah); text-align: center; padding: 20px 6px; }
+    select { font: inherit; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; background: #fff; width: 100%; margin-top: 8px; }
+    ol { margin: 0; padding-left: 20px; } ol li { margin: 3px 0; }
+    .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    button.b { font: inherit; border: 1px solid var(--line); background: #fff; border-radius: 8px; padding: 6px 12px; cursor: pointer; color: var(--ink); }
+    button.b.pri { background: var(--acc); border-color: var(--acc); color: #fff; font-weight: 600; }
+    #folder { font-size: 12px; word-break: break-all; margin: 4px 0 8px; }
+    .f { padding: 7px 0; border-top: 1px solid #f0ebe3; font-size: 13px; }
+    .f:first-child { border-top: 0; }
+    .f .nm { word-break: break-all; }
+    .f .kt { font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; }
+    .f.selesai { cursor: pointer; } .f.selesai:hover .nm { text-decoration: underline; }
+    .bar { height: 5px; background: #eee7dc; border-radius: 3px; margin-top: 5px; overflow: hidden; }
+    .bar i { display: block; height: 100%; background: var(--acc); }
+    h2 { font-size: 13px; margin: 0 0 6px; }
+    details summary { cursor: pointer; font-weight: 600; font-size: 13px; }
+    details ul { margin: 8px 0 0; padding-left: 18px; font-size: 13px; } details li { margin: 5px 0; }
+  </style>
+</head>
+<body>
+  <h1>📲 Terima File dari HP <span id="st"><i></i><span id="st-t">Menyalakan…</span></span></h1>
+  <div class="muted small">Tutup jendela ini untuk berhenti menerima file.</div>
+
+  <div class="card" id="qrbox">
+    <img id="qr" alt="Kode QR" hidden>
+    <div id="url"></div>
+    <div id="kosong" hidden>Laptop belum tersambung ke Wi-Fi atau hotspot.<br>Sambungkan dulu, lalu klik <b>Segarkan</b>.</div>
+    <select id="pilih-ip" hidden title="Jaringan yang dipakai"></select>
+    <div class="row" style="justify-content:center;margin-top:8px"><button class="b" id="segar">Segarkan</button></div>
+  </div>
+
+  <div class="card">
+    <ol>
+      <li>Sambungkan HP ke <b>Wi-Fi yang sama</b> dengan laptop (atau laptop numpang hotspot HP).</li>
+      <li>Scan QR di atas dengan <b>kamera HP</b>, lalu buka tautannya.</li>
+      <li>Tekan <b>Pilih file</b>, pilih foto/video/dokumen. File langsung masuk ke laptop.</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <h2>Disimpan ke</h2>
+    <div id="folder" class="muted"></div>
+    <div class="row">
+      <button class="b pri" id="buka">Buka folder</button>
+      <button class="b" id="ganti">Ganti folder…</button>
+    </div>
+  </div>
+
+  <div class="card" id="kartu-masuk">
+    <h2>File masuk</h2>
+    <div id="daftar"><div class="muted small">Belum ada. File yang dikirim dari HP akan muncul di sini.</div></div>
+  </div>
+
+  <div class="card">
+    <details>
+      <summary>HP tidak bisa membuka halaman?</summary>
+      <ul>
+        <li>Saat pertama kali dipakai, Windows menampilkan peringatan <b>Windows Security / Firewall</b>. Klik <b>Allow access</b> (Izinkan).</li>
+        <li>Kalau peringatan itu terlanjur ditutup: buka <b>Windows Security → Firewall &amp; network protection → Allow an app through firewall</b>, klik <b>Change settings</b>, lalu centang <b>Dynamic Island</b> di kolom Private dan Public.</li>
+        <li>Pastikan HP tidak memakai data seluler saja. Wi-Fi HP harus menyala dan tersambung ke jaringan yang sama.</li>
+        <li>Wi-Fi sekolah/kantor kadang memblokir antarperangkat. Pakai <b>hotspot HP</b>: sambungkan laptop ke hotspot itu, klik <b>Segarkan</b>, lalu scan ulang.</li>
+        <li>QR berganti setiap jendela ini dibuka, jadi tautan lama tidak bisa dipakai lagi.</li>
+      </ul>
+    </details>
+  </div>
+
+  <script src="kirim-ui.js"></script>
+</body>
+</html>

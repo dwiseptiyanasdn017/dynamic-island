@@ -1,11 +1,14 @@
 const {
   app, BrowserWindow, ipcMain, screen, shell, Tray, Menu,
-  globalShortcut, Notification, nativeImage, safeStorage, net
+  globalShortcut, Notification, nativeImage, safeStorage, net, dialog
 } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const { spawn, exec } = require('child_process');
 const { BukuKelas } = require('./bukukelas');
+const { PenerimaFile } = require('./kirim');
+let QRCode = null;
+try { QRCode = require('qrcode'); } catch { QRCode = null; }
 let autoUpdater = null;
 try { ({ autoUpdater } = require('electron-updater')); } catch { autoUpdater = null; }
 
@@ -16,6 +19,8 @@ const WIN_H = 380;
 let island = null;
 let settingsWin = null;
 let kelasWin = null;
+let kirimWin = null;
+let penerima = null;
 const widgets = {};   // id kartu -> jendela widget
 let petWin = null;
 let bk = null;
@@ -234,6 +239,69 @@ function openSettings() {
   settingsWin.loadFile('settings.html');
   settingsWin.on('closed', () => { settingsWin = null; });
 }
+
+// ---------- Terima file dari HP (scan QR) ----------
+function folderKirim() {
+  const f = config.kirim && config.kirim.folder;
+  return f || path.join(app.getPath('downloads'), 'Kiriman HP');
+}
+async function statusKirim() {
+  if (!penerima) return { aktif: false, folder: folderKirim(), alamat: [], berjalan: [], masuk: [] };
+  const s = penerima.status();
+  if (QRCode) {
+    for (const a of s.alamat) {
+      try { a.qr = await QRCode.toDataURL(a.url, { margin: 1, width: 320, errorCorrectionLevel: 'M' }); } catch { a.qr = ''; }
+    }
+  }
+  return s;
+}
+async function kabarKirim() {
+  if (kirimWin && !kirimWin.isDestroyed()) kirimWin.webContents.send('kirim:status', await statusKirim());
+}
+function openKirim() {
+  if (kirimWin) { kirimWin.show(); kirimWin.focus(); return; }
+  if (!penerima) {
+    penerima = new PenerimaFile({
+      folder: folderKirim(),
+      onStatus: () => kabarKirim(),
+      onMasuk: info => { if (island) island.webContents.send('kirim:masuk', info); }
+    });
+  }
+  penerima.aturFolder(folderKirim());
+  penerima.mulai().then(kabarKirim).catch(err => {
+    if (kirimWin && !kirimWin.isDestroyed()) kirimWin.webContents.send('kirim:status', { aktif: false, galat: err.message, folder: folderKirim(), alamat: [], berjalan: [], masuk: [] });
+  });
+  kirimWin = new BrowserWindow({
+    width: 460,
+    height: 700,
+    minWidth: 400,
+    minHeight: 560,
+    title: 'Terima File dari HP',
+    icon: path.join(__dirname, 'assets', 'tray.png'),
+    autoHideMenuBar: true,
+    webPreferences: {
+      preload: path.join(__dirname, 'preload.js'),
+      contextIsolation: true,
+      nodeIntegration: false
+    }
+  });
+  kirimWin.loadFile('kirim.html');
+  // Menutup jendela = server dimatikan, sehingga HP lain tidak bisa mengirim lagi.
+  kirimWin.on('closed', () => { kirimWin = null; if (penerima) penerima.berhenti(); });
+}
+ipcMain.on('kirim:open', openKirim);
+ipcMain.handle('kirim:status', () => statusKirim());
+ipcMain.on('kirim:bukaFolder', () => { const f = folderKirim(); fs.mkdirSync(f, { recursive: true }); shell.openPath(f); });
+ipcMain.on('kirim:tunjukkan', (e, jalur) => { if (typeof jalur === 'string' && jalur.startsWith(folderKirim())) shell.showItemInFolder(jalur); });
+ipcMain.handle('kirim:gantiFolder', async () => {
+  const r = await dialog.showOpenDialog(kirimWin || undefined, { title: 'Pilih folder untuk file dari HP', defaultPath: folderKirim(), properties: ['openDirectory', 'createDirectory'] });
+  if (r.canceled || !r.filePaths[0]) return statusKirim();
+  config.kirim = { ...(config.kirim || {}), folder: r.filePaths[0] };
+  saveConfigFile();
+  if (penerima) penerima.aturFolder(folderKirim());
+  return statusKirim();
+});
+ipcMain.on('kirim:segarkan', () => kabarKirim());
 
 // ---------- Jendela panel kelas ----------
 function openKelas(arg = {}) {
@@ -848,6 +916,7 @@ if (!app.requestSingleInstanceLock()) {
       { label: 'Widget desktop: rapikan kartu', click: () => { tampilkanWidget(); rapikanKartu(); } },
       { label: 'Widget desktop: sembunyikan', click: sembunyikanWidget },
       { label: 'Panel Kelas…  (Ctrl+Alt+K)', click: () => openKelas() },
+      { label: 'Terima file dari HP…  (Ctrl+Alt+F)', click: openKirim },
       { label: 'Pengaturan…  (Ctrl+Alt+S)', click: openSettings },
       { type: 'separator' },
       { label: 'Keluar', click: () => { quitting = true; app.quit(); } }
@@ -857,6 +926,7 @@ if (!app.requestSingleInstanceLock()) {
     globalShortcut.register('Control+Alt+D', toggleIsland);
     globalShortcut.register('Control+Alt+S', openSettings);
     globalShortcut.register('Control+Alt+K', () => openKelas());
+    globalShortcut.register('Control+Alt+F', openKirim);
     globalShortcut.register('Control+Alt+P', () => togglePet());
     globalShortcut.register('Control+Alt+W', () => (Object.values(widgets).some(w => w.isVisible()) ? sembunyikanWidget() : tampilkanWidget()));
 
@@ -868,7 +938,7 @@ if (!app.requestSingleInstanceLock()) {
     applyConfig();
   });
 
-  app.on('before-quit', () => { quitting = true; if (mediaProc) mediaProc.kill(); if (kontrolProc) kontrolProc.kill(); });
+  app.on('before-quit', () => { quitting = true; if (penerima) penerima.berhenti(); if (mediaProc) mediaProc.kill(); if (kontrolProc) kontrolProc.kill(); });
   app.on('will-quit', () => globalShortcut.unregisterAll());
   app.on('window-all-closed', e => e.preventDefault());
 }

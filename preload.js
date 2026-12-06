@@ -44,6 +44,16 @@ contextBridge.exposeInMainWorld('api', {
   internet: () => ipcRenderer.invoke('sistem:internet'),
   onInternet: cb => ipcRenderer.on('sistem:internet', (e, s) => cb(s)),
   onKelasBuka: cb => ipcRenderer.on('kelas:buka', (e, a) => cb(a)),
+  kirim: {
+    buka: () => ipcRenderer.send('kirim:open'),
+    status: () => ipcRenderer.invoke('kirim:status'),
+    onStatus: cb => ipcRenderer.on('kirim:status', (e, s) => cb(s)),
+    onMasuk: cb => ipcRenderer.on('kirim:masuk', (e, i) => cb(i)),
+    bukaFolder: () => ipcRenderer.send('kirim:bukaFolder'),
+    tunjukkan: jalur => ipcRenderer.send('kirim:tunjukkan', jalur),
+    gantiFolder: () => ipcRenderer.invoke('kirim:gantiFolder'),
+    segarkan: () => ipcRenderer.send('kirim:segarkan')
+  },
   bk: {
     status: () => ipcRenderer.invoke('bk:status'),
     onStatus: cb => ipcRenderer.on('bk:status', (e, s) => cb(s)),

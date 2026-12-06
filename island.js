@@ -198,6 +198,7 @@ function bukaTab(name) {
   render(new Date());
 }
 $('#btn-set').addEventListener('click', () => window.api.openSettings());
+$('#btn-kirim').addEventListener('click', () => window.api.kirim.buka());
 
 // ---------- Peringatan ----------
 function bunyi() {
@@ -732,6 +733,10 @@ window.api.bk.onStatus(s => { bkSt = s; render(new Date()); });
 // ---------- Pembaruan ----------
 window.api.onUpdateSiap(v => pushAlert(`Versi ${v} siap dipasang ✨`, 'Pembaruan Dynamic Island sudah diunduh. Pasang sekarang? (sekitar 10 detik, pengaturan tidak berubah)',
   { label: 'Pasang sekarang', fn: () => window.api.pasangUpdate() }));
+
+// File dari HP masuk lewat jendela "Terima file dari HP"
+window.api.kirim.onMasuk(i => pushAlert('📲 File dari HP masuk', `${i.nama} (${i.ukuranTeks})`,
+  { label: 'Buka folder', fn: () => window.api.kirim.tunjukkan(i.jalur) }));
 
 // ---------- Mulai ----------
 function terapkan(c) { cfg = c; B.setKaldik(c.kaldik); applyTheme(); renderKarakter(); renderPresets(); renderPintasan(); render(new Date()); }

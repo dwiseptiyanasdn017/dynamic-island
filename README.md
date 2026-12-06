@@ -16,6 +16,14 @@ Pil hitam di atas tengah layar, mirip Dynamic Island iPhone. Arahkan kursor ke p
 - **Pengingat**: pil membesar, berdenyut, dan berbunyi beberapa menit sebelum pelajaran mulai, saat mulai, dan saat selesai. Ada juga pengingat khusus (rapat, piket, setor nilai)
 - **Pengaturan**: warna dan tema, lebar, posisi, cara membuka (hover atau klik), jadwal, pengingat, pintasan, dan autostart
 
+## Terima file dari HP lewat scan QR (versi 1.16)
+- Klik **📲** di pil (sebelah ⚙), tekan `Ctrl+Alt+F`, atau menu tray **Terima file dari HP…**. Jendela kecil menampilkan **kode QR**.
+- Scan QR dengan kamera HP (iPhone atau Android), tekan **Pilih file**, pilih foto/video/dokumen. File dikirim **langsung lewat Wi-Fi** ke laptop: tanpa kabel, tanpa kuota internet, kualitas tetap asli, video besar pun bisa. Tidak perlu memasang aplikasi di HP.
+- Syarat: HP dan laptop di **Wi-Fi yang sama** (atau laptop numpang hotspot HP).
+- File masuk ke `Downloads\Kiriman HP` (bisa diganti lewat **Ganti folder…**). Nama yang sama tidak menimpa file lama (`foto (1).jpg`). Setiap file yang masuk diberitahukan di pil, dengan tombol **Buka folder**.
+- Keamanan: penerimaan hanya menyala selama jendelanya terbuka; menutup jendela mematikannya. Setiap kali dibuka, alamat di QR memakai kode acak baru, dan hanya perangkat di jaringan lokal yang diterima.
+- Pertama kali dipakai, Windows menanyakan izin firewall: klik **Allow access**. Wi-Fi sekolah kadang memblokir antarperangkat; pakai hotspot HP bila HP tidak bisa membuka halamannya.
+
 ## Pet kucing beranimasi (versi 1.15)
 - Pet dan gambar di pil kini hanya **kucing abu-abu** (gambar karakter lain dan fitur unggah gambar dihapus).
 - Kucing digambar dari sprite (`assets/kucing`): duduk bernapas, berkedip (kadang dua kali), menoleh ke kursor, berjalan, kadang menghampiri kursor, mengantuk lalu tidur (malam hari atau lama tak disentuh).
@@ -114,7 +122,7 @@ Masuk sekali dengan akun bukukelas.vercel.app (Pengaturan → BukuKelas → Buka
 
 Di Pengaturan → Jadwal Mengajar ada kolom **Mapel di BukuKelas**. Biasanya cukup "Otomatis" (misalnya PAI → Pendidikan Agama Islam dan Budi Pekerti). Ubah hanya kalau ada yang salah cocok.
 
-Pintasan keyboard: `Ctrl+Alt+D` untuk menampilkan/menyembunyikan pil, `Ctrl+Alt+S` untuk membuka Pengaturan, `Ctrl+Alt+K` untuk membuka Panel Kelas.
+Pintasan keyboard: `Ctrl+Alt+D` untuk menampilkan/menyembunyikan pil, `Ctrl+Alt+S` untuk membuka Pengaturan, `Ctrl+Alt+K` untuk membuka Panel Kelas, `Ctrl+Alt+F` untuk menerima file dari HP.
 Ikon aplikasi juga muncul di system tray (pojok kanan bawah).
 
 ## Cara menjalankan (sekali saja)
